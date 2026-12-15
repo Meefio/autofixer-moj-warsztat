@@ -1,10 +1,16 @@
 import * as Haptics from 'expo-haptics';
-import { Tabs } from 'expo-router';
-import { CarFront, ShoppingCart, Wrench } from 'lucide-react-native';
+import { Tabs } from 'expo-router/js-tabs';
+import { CarFront, ShoppingCart, User, Wrench } from 'lucide-react-native';
+import { StyleSheet, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCart } from '../../cart';
 import { colors } from '../../theme';
+
+type IconProps = { color: ColorValue; focused: boolean };
+
+// Contour icons; the active tab gets the same icon filled in the accent colour.
+const fill = ({ color, focused }: IconProps) => (focused ? color : 'none');
 
 export default function WorkshopTabs() {
   const { bottom } = useSafeAreaInsets();
@@ -18,28 +24,34 @@ export default function WorkshopTabs() {
         tabBarInactiveTintColor: colors.muted,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          backgroundColor: colors.white,
+          backgroundColor: 'rgba(255, 255, 255, 0.96)',
+          borderTopWidth: StyleSheet.hairlineWidth,
           borderTopColor: colors.line,
-          height: 64 + bottom,
-          paddingTop: 7,
+          height: 54 + bottom,
+          paddingTop: 6,
           paddingBottom: bottom + 4,
           elevation: 0,
+          shadowOpacity: 0,
         },
-        tabBarLabelStyle: { fontWeight: '600', fontSize: 12 },
+        tabBarLabelStyle: { fontSize: 10.5, fontWeight: '500', letterSpacing: 0.1 },
         tabBarBadgeStyle: { backgroundColor: colors.orange, color: colors.white },
       }}>
       <Tabs.Screen name="vehicle" options={{
         title: 'Moje auto',
-        tabBarIcon: ({ color }) => <CarFront color={color} size={25} />,
+        tabBarIcon: (props) => <CarFront color={props.color} fill={fill(props)} size={24} strokeWidth={1.8} />,
       }} />
       <Tabs.Screen name="mechanic" options={{
         title: 'Mechanik AI',
-        tabBarIcon: ({ color }) => <Wrench color={color} size={24} />,
+        tabBarIcon: (props) => <Wrench color={props.color} fill={fill(props)} size={23} strokeWidth={1.8} />,
       }} />
       <Tabs.Screen name="basket" options={{
         title: 'Koszyk',
         tabBarBadge: items.length || undefined,
-        tabBarIcon: ({ color }) => <ShoppingCart color={color} size={24} />,
+        tabBarIcon: (props) => <ShoppingCart color={props.color} fill={fill(props)} size={23} strokeWidth={1.8} />,
+      }} />
+      <Tabs.Screen name="profile" options={{
+        title: 'Profil',
+        tabBarIcon: (props) => <User color={props.color} fill={fill(props)} size={24} strokeWidth={1.8} />,
       }} />
     </Tabs>
   );
