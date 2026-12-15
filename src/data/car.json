@@ -1,0 +1,28 @@
+{
+  "brand": "Jaguar",
+  "model": "XF",
+  "engine": "2.0",
+  "year": 2018,
+  "vin": "SAJDE4FX0JDEM0001",
+  "mileage": 86420,
+  "consumption": 7.8,
+  "recall": {
+    "title": "Kontrola wiązki elektrycznej",
+    "code": "DEMO-26-04",
+    "description": "Przykładowa akcja dla Twojego auta. Skontaktuj się z autoryzowanym serwisem, żeby potwierdzić zakres kontroli i umówić wizytę."
+  },
+  "repairs": [
+    { "date": "5 gru 2026", "title": "Wymiana wycieraczek", "mileage": 86120, "cost": 140 },
+    { "date": "9 lis 2026", "title": "Zmiana opon na zimowe", "mileage": 85040, "cost": 240 },
+    { "date": "12 wrz 2026", "title": "Wymiana oleju i filtrów", "mileage": 82960, "cost": 680 },
+    { "date": "6 lip 2026", "title": "Serwis klimatyzacji", "mileage": 80120, "cost": 350 }
+  ],
+  "costs": [
+    { "month": "Lip", "value": 350 },
+    { "month": "Sie", "value": 0 },
+    { "month": "Wrz", "value": 680 },
+    { "month": "Paź", "value": 0 },
+    { "month": "Lis", "value": 240 },
+    { "month": "Gru", "value": 140 }
+  ]
+}
