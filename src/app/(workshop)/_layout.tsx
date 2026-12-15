@@ -1,12 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router';
-import { CarFront } from 'lucide-react-native';
+import { CarFront, ShoppingCart, Wrench } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCart } from '../../cart';
 import { colors } from '../../theme';
 
 export default function WorkshopTabs() {
   const { bottom } = useSafeAreaInsets();
+  const items = useCart();
   return (
     <Tabs
       screenListeners={{ tabPress: () => { void Haptics.selectionAsync(); } }}
@@ -29,6 +31,15 @@ export default function WorkshopTabs() {
       <Tabs.Screen name="vehicle" options={{
         title: 'Moje auto',
         tabBarIcon: ({ color }) => <CarFront color={color} size={25} />,
+      }} />
+      <Tabs.Screen name="mechanic" options={{
+        title: 'Mechanik AI',
+        tabBarIcon: ({ color }) => <Wrench color={color} size={24} />,
+      }} />
+      <Tabs.Screen name="basket" options={{
+        title: 'Koszyk',
+        tabBarBadge: items.length || undefined,
+        tabBarIcon: ({ color }) => <ShoppingCart color={color} size={24} />,
       }} />
     </Tabs>
   );
