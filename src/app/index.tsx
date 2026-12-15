@@ -1,9 +1,7 @@
-import { Text, View } from 'react-native';
+import { router } from 'expo-router';
+
+import Onboarding from '../onboarding';
 
 export default function Index() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: 'white', fontSize: 24 }}>Mój warsztat</Text>
-    </View>
-  );
+  return <Onboarding onComplete={() => router.replace('/vehicle')} />;
 }
