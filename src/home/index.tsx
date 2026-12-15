@@ -1,19 +1,22 @@
-import { ArrowUp, Fuel, Gauge, Lightbulb } from 'lucide-react-native';
+import { ArrowUp, Fuel, Gauge, Lightbulb, Plus } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import car from '../data/car.json';
-import { useExpenses } from '../expenses/store';
+import { type Expense, useExpenses } from '../expenses/store';
 import { colors, fonts } from '../theme';
 import CarImage from '../ui/CarImage';
 import Logo from '../ui/Logo';
 import Costs from './Costs';
+import { type Mileage, useMileage } from './mileage';
 import Service from './Service';
 
 type HomeProps = {
   onTips: () => void;
   onChat: () => void;
   onAddExpense: () => void;
+  onMileage: () => void;
+  onFuel: () => void;
 };
 
 const name = `${car.brand} ${car.model}`;
@@ -69,35 +72,69 @@ function Vehicle({ onTips }: Pick<HomeProps, 'onTips'>) {
   );
 }
 
-function Metrics() {
+/** Spalanie z ostatniego tankowania i dystansu między dwiema aktualizacjami przebiegu. */
+function consumption(expenses: Expense[], mileage: Mileage) {
+  const lastFuel = expenses.find((expense) => expense.kind === 'fuel' && expense.liters);
+  const liters = lastFuel?.liters ?? null;
+  const distance = mileage.previous === null ? 0 : mileage.km - mileage.previous;
+  const value = liters !== null && distance > 0 ? liters / distance * 100 : car.consumption;
+  return { value, liters, measured: liters !== null && distance > 0 };
+}
+
+function Metrics({
+  expenses,
+  onMileage,
+  onFuel,
+}: { expenses: Expense[] } & Pick<HomeProps, 'onMileage' | 'onFuel'>) {
   const { width } = useWindowDimensions();
   const narrow = width < 375;
+  const mileage = useMileage();
+  const fuel = consumption(expenses, mileage);
+  const fuelCaption = fuel.liters === null
+    ? 'średnia'
+    : `ostatnie tankowanie ${fuel.liters.toLocaleString('pl-PL', { maximumFractionDigits: 2 })} l`;
   return (
     <View style={styles.metrics}>
-      <View style={[styles.card, styles.metric]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint="Otwiera aktualizację przebiegu"
+        onPress={onMileage}
+        style={({ pressed }) => [styles.card, styles.metric, pressed && styles.pressed]}>
         <View style={styles.labelRow}>
           <Gauge size={17} color={colors.muted} />
           <Text style={styles.label}>Przebieg</Text>
         </View>
         <Text style={[styles.value, narrow && styles.smallValue]}>
-          {car.mileage.toLocaleString('pl-PL')} <Text style={styles.unit}>km</Text>
+          {mileage.km.toLocaleString('pl-PL')} <Text style={styles.unit}>km</Text>
         </Text>
-      </View>
+        <Text numberOfLines={1} style={styles.metricCaption}>
+          {mileage.updatedAt ? `zaktualizowano ${mileage.updatedAt}` : 'dotknij, aby zaktualizować'}
+        </Text>
+      </Pressable>
       <View style={[styles.card, styles.metric]}>
         <View style={styles.labelRow}>
           <Fuel size={16} color={colors.muted} />
-          <Text style={styles.label}>Spalanie</Text>
+          <Text style={[styles.label, styles.grow]}>Spalanie</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Dodaj tankowanie"
+            onPress={onFuel}
+            hitSlop={10}
+            style={({ pressed }) => [styles.fuelAdd, pressed && styles.pressed]}>
+            <Plus size={16} color={colors.navy} strokeWidth={2.4} />
+          </Pressable>
         </View>
         <Text style={[styles.value, narrow && styles.smallValue]}>
-          {car.consumption.toLocaleString('pl-PL', { minimumFractionDigits: 1 })}{' '}
+          {fuel.value.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}{' '}
           <Text style={styles.unit}>l/100 km</Text>
         </Text>
+        <Text numberOfLines={1} style={styles.metricCaption}>{fuelCaption}</Text>
       </View>
     </View>
   );
 }
 
-export default function Home({ onChat, onTips, onAddExpense }: HomeProps) {
+export default function Home({ onChat, onTips, onAddExpense, onMileage, onFuel }: HomeProps) {
   const { height } = useWindowDimensions();
   const compact = height < 860;
   const expenses = useExpenses();
@@ -113,7 +150,7 @@ export default function Home({ onChat, onTips, onAddExpense }: HomeProps) {
         <Text style={styles.specs}>{specs}</Text>
         <Text selectable style={styles.vin}>VIN  {car.vin}</Text>
         <View style={[styles.dashboard, compact && styles.compact]}>
-          <Metrics />
+          <Metrics expenses={expenses} onMileage={onMileage} onFuel={onFuel} />
           <Costs expenses={expenses} onAddExpense={onAddExpense} />
           <Pressable
             accessibilityRole="button"
@@ -208,6 +245,17 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   labelRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  grow: { flex: 1 },
+  fuelAdd: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  metricCaption: { color: colors.muted, fontSize: 12, lineHeight: 16 },
   label: { color: colors.muted, fontSize: 14, lineHeight: 18 },
   value: { fontFamily: fonts.bold, fontSize: 24, letterSpacing: -0.8, color: colors.navy },
   smallValue: { fontSize: 20 },

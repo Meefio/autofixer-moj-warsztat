@@ -26,7 +26,7 @@ type Props = {
   onFindPart: (name: string) => void;
 };
 
-type Kind = Expense['kind'];
+type Kind = Exclude<Expense['kind'], 'fuel'>;
 type Row = { key: number; name: string; price: string };
 
 let rowKey = 0;
@@ -51,6 +51,7 @@ export default function AddExpenseSheet({ visible, onClose, onFindPart }: Props)
   const [service, setService] = useState('');
   const [rows, setRows] = useState<Row[]>(() => [emptyRow()]);
   const [labor, setLabor] = useState('');
+  const [laborNote, setLaborNote] = useState('');
   const [partName, setPartName] = useState('');
   const [partPrice, setPartPrice] = useState('');
 
@@ -84,6 +85,7 @@ export default function AddExpenseSheet({ visible, onClose, onFindPart }: Props)
     setService('');
     setRows([emptyRow()]);
     setLabor('');
+    setLaborNote('');
     setPartName('');
     setPartPrice('');
   }
@@ -115,6 +117,7 @@ export default function AddExpenseSheet({ visible, onClose, onFindPart }: Props)
         date,
         items: filledRows.map((row) => ({ name: row.name, price: row.price ?? 0 })),
         labor: laborValue ?? 0,
+        laborNote,
       });
     } else {
       addExpense({
@@ -277,6 +280,14 @@ export default function AddExpenseSheet({ visible, onClose, onFindPart }: Props)
                     onChange={setLabor}
                     error={laborValue === null}
                     accessibilityLabel="Koszt robocizny w złotych"
+                  />
+                  <Input
+                    value={laborNote}
+                    onChangeText={setLaborNote}
+                    placeholder="Wymiana klocków, 1,5 h"
+                    autoCapitalize="sentences"
+                    accessibilityLabel="Opis robocizny"
+                    maxLength={80}
                   />
                 </Field>
               </>

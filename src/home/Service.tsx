@@ -49,7 +49,9 @@ function Visit({ expense }: { expense: Expense }) {
             </View>
           ))}
           <View style={styles.item}>
-            <Text style={[styles.caption, styles.copy]}>Robocizna</Text>
+            <Text style={[styles.caption, styles.copy]}>
+              {expense.laborNote ? `Robocizna · ${expense.laborNote}` : 'Robocizna'}
+            </Text>
             <Text style={styles.itemPrice}>{formatZl(expense.labor)}</Text>
           </View>
         </View>

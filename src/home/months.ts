@@ -99,3 +99,16 @@ export function buildMonths(expenses: Expense[]): Month[] {
     };
   });
 }
+
+/** Suma bieżącego miesiąca: słupek z car.costs (jeśli jest) albo same dodane wydatki. */
+export function currentMonthTotal(months: Month[], expenses: Expense[], now = new Date()) {
+  const key = `${now.getFullYear()}-${now.getMonth()}`;
+  const month = months.find((item) => item.key === key);
+  if (month) return month.value;
+  return expenses
+    .filter((expense) => {
+      const date = parseExpenseDate(expense.date);
+      return date?.year === now.getFullYear() && date.month === now.getMonth();
+    })
+    .reduce((sum, expense) => sum + expense.total, 0);
+}

@@ -4,13 +4,17 @@ export type ExpenseItem = { name: string; price: number };
 
 export type Expense = {
   id: string;
-  kind: 'service' | 'part';
+  kind: 'service' | 'part' | 'fuel';
   title: string;
   /** YYYY-MM-DD */
   date: string;
   items: ExpenseItem[];
   /** 0 dla części */
   labor: number;
+  /** krótki opis robocizny, np. „Wymiana klocków, 1,5 h” */
+  laborNote?: string;
+  /** litry, tylko dla tankowania */
+  liters?: number;
   /** suma items + labor */
   total: number;
 };
@@ -33,7 +37,8 @@ function toGrosze(value: number) {
 export function addExpense(input: Omit<Expense, 'id' | 'total'>): Expense {
   counter += 1;
   const items = input.items.map((item) => ({ name: item.name.trim(), price: toGrosze(item.price) }));
-  const labor = input.kind === 'part' ? 0 : toGrosze(input.labor);
+  const labor = input.kind === 'service' ? toGrosze(input.labor) : 0;
+  const laborNote = input.kind === 'service' ? input.laborNote?.trim() || undefined : undefined;
   const total = toGrosze(items.reduce((sum, item) => sum + item.price, labor));
   const expense: Expense = {
     ...input,
@@ -41,6 +46,7 @@ export function addExpense(input: Omit<Expense, 'id' | 'total'>): Expense {
     title: input.title.trim(),
     items,
     labor,
+    laborNote,
     total,
   };
   // Najnowsze pierwsze: według daty malejąco, przy tej samej dacie ostatnio dodany na górze.

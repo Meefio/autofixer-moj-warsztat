@@ -5,7 +5,7 @@ import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native
 
 import type { Expense } from '../expenses/store';
 import { colors, fonts } from '../theme';
-import { baseTotal, buildMonths, expensesTotal, formatZl, type Month } from './months';
+import { buildMonths, currentMonthTotal, formatZl, type Month } from './months';
 
 const CHART_HEIGHT = 132;
 const LABELS_HEIGHT = 44;
@@ -102,7 +102,7 @@ export default function Costs({
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const months = useMemo(() => buildMonths(expenses), [expenses]);
-  const total = baseTotal + expensesTotal(expenses);
+  const total = currentMonthTotal(months, expenses);
   const month = months.find((item) => item.key === selected);
   const Chevron = open ? ChevronUp : ChevronDown;
 
@@ -124,13 +124,13 @@ export default function Costs({
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Wydatki, łącznie ${formatZl(total)}`}
+          accessibilityLabel={`Wydatki w tym miesiącu, ${formatZl(total)}`}
           accessibilityHint={open ? 'Zwija wykres miesięcy' : 'Pokazuje wykres miesięcy'}
           accessibilityState={{ expanded: open }}
           onPress={toggle}
           style={({ pressed }) => [styles.summary, pressed && styles.pressed]}>
           <View style={styles.copy}>
-            <Text style={styles.title}>Wydatki</Text>
+            <Text style={styles.title}>Wydatki w tym miesiącu</Text>
             <Text style={styles.total}>{formatZl(total)}</Text>
           </View>
           <Chevron color={colors.muted} size={19} />
