@@ -66,19 +66,21 @@ export default function Tips({ visible, onClose }: TipsProps) {
             },
           ]}>
           <View style={styles.springInset} />
-          <View style={styles.grabber} />
-          <View style={styles.header}>
-            <Lightbulb size={21} color={colors.orange} />
-            <Text style={styles.label}>Porada dla kierowcy</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Zamknij poradę"
-              onPress={drawer.close}
-              style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-              <View style={styles.closeCircle}>
-                <X size={19} color={colors.navy} />
-              </View>
-            </Pressable>
+          <View {...drawer.handleHandlers} style={styles.handle}>
+            <View style={styles.grabber} />
+            <View style={styles.header}>
+              <Lightbulb size={21} color={colors.orange} />
+              <Text style={styles.label}>Porada dla kierowcy</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Zamknij poradę"
+                onPress={drawer.close}
+                style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+                <View style={styles.closeCircle}>
+                  <X size={19} color={colors.navy} />
+                </View>
+              </Pressable>
+            </View>
           </View>
           <ScrollView
             bounces={false}
@@ -111,8 +113,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    paddingTop: 10,
   },
+  handle: { paddingTop: 10 },
   springInset: {
     position: 'absolute',
     bottom: -24,

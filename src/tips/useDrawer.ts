@@ -8,6 +8,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   PanResponder,
+  type PanResponderGestureState,
   Platform,
   useAnimatedValue,
 } from 'react-native';
@@ -29,6 +30,7 @@ export function useDrawer(visible: boolean, height: number, onClose: () => void)
   const reducedMotion = useRef(false);
   const scrollY = useRef(0);
   const sheetHeight = useRef(height);
+  const dragging = useRef(false);
 
   useEffect(() => {
     const update = (enabled: boolean) => { reducedMotion.current = enabled; };
@@ -41,6 +43,7 @@ export function useDrawer(visible: boolean, height: number, onClose: () => void)
     if (!visible) {
       closing.current = false;
       scrollY.current = 0;
+      dragging.current = false;
       offset.setValue(height);
     }
   }, [height, offset, visible]);
@@ -80,22 +83,48 @@ export function useDrawer(visible: boolean, height: number, onClose: () => void)
   }, [offset, onClose]);
 
   // PanResponder zapisuje funkcje. Odczyty refów następują dopiero podczas gestu.
-  // eslint-disable-next-line react-hooks/refs
-  const pan = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponderCapture: (_, { dy, dx, y0 }) => {
-      const onHeader = y0 < height - sheetHeight.current + 72;
-      return !closing.current && (onHeader || scrollY.current <= 0)
-        && dy > 6 && dy > Math.abs(dx);
-    },
-    onPanResponderMove: (_, { dy }) => {
+  // Uchwyt i nagłówek mają własny responder: przejmują dotyk od razu (Pressable
+  // zamykania jako głębszy widok nadal dostaje stuknięcie) i nie zależą od
+  // współrzędnych ekranu ani pozycji przewinięcia treści.
+  const pans = useMemo(() => {
+    const move = (_: unknown, { dy }: PanResponderGestureState) => {
       if (!closing.current) offset.setValue(Math.max(0, dy));
-    },
-    onPanResponderRelease: (_, { dy, vy }) => {
+    };
+    const release = (_: unknown, { dy, vy }: PanResponderGestureState) => {
+      dragging.current = false;
       if (dy > sheetHeight.current * 0.22 || (dy > 16 && vy > 0.85)) close();
       else settle();
-    },
-    onPanResponderTerminate: settle,
-  }), [close, height, offset, settle]);
+    };
+    const terminate = () => {
+      dragging.current = false;
+      settle();
+    };
+    const grant = () => { dragging.current = true; };
+    const pulledDown = ({ dy, dx }: PanResponderGestureState) =>
+      !closing.current && dy > 6 && dy > Math.abs(dx);
+
+    return {
+      // eslint-disable-next-line react-hooks/refs
+      handle: PanResponder.create({
+        onStartShouldSetPanResponder: () => !closing.current,
+        onMoveShouldSetPanResponderCapture: (_, state) => pulledDown(state),
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: grant,
+        onPanResponderMove: move,
+        onPanResponderRelease: release,
+        onPanResponderTerminate: terminate,
+      }),
+      // eslint-disable-next-line react-hooks/refs
+      sheet: PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_, state) =>
+          !dragging.current && scrollY.current <= 1 && pulledDown(state),
+        onPanResponderGrant: grant,
+        onPanResponderMove: move,
+        onPanResponderRelease: release,
+        onPanResponderTerminate: terminate,
+      }),
+    };
+  }, [close, offset, settle]);
 
   const dimming = offset.interpolate({
     inputRange: [0, height * 0.6],
@@ -111,5 +140,14 @@ export function useDrawer(visible: boolean, height: number, onClose: () => void)
     scrollY.current = event.nativeEvent.contentOffset.y;
   }
 
-  return { open, close, offset, dimming, panHandlers: pan.panHandlers, onScroll, onLayout };
+  return {
+    open,
+    close,
+    offset,
+    dimming,
+    panHandlers: pans.sheet.panHandlers,
+    handleHandlers: pans.handle.panHandlers,
+    onScroll,
+    onLayout,
+  };
 }
