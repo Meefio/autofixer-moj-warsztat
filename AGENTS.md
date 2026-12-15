@@ -14,7 +14,7 @@ Aplikacja Expo (React Native, TypeScript) dla kierowcy: ekran główny „Mój w
 - Pracujesz z podagentami (ten sam model), każdy na rozłącznych plikach. Ty dzielisz pracę, scalasz i sprawdzasz.
 - Commit po każdym skończonym kroku (jedna rzecz = jeden commit, opis po angielsku). Push tylko do tego repo; nic publicznie bez „tak” Michała.
 - Przed „gotowe”: `npx expo lint` i `npx tsc --noEmit` przechodzą, aplikacja startuje (`npx expo start`).
-- Klucze API wpisuje Michał sam (zmienne w Vercel albo `.env.local`). Nie czytasz plików `.env` i nie wypisujesz kluczy.
+- Klucz `ANTHROPIC_API_KEY` jest już ustawiony w projekcie Vercel `autofixer-moj-warsztat` (folder jest z nim połączony). Nie pobieraj zmiennych z Vercela na dysk (bez `vercel env pull`) i nie zapisuj klucza lokalnie; asystenta testuj przez funkcję wdrożoną na Vercelu (preview). Nie czytasz plików `.env` i nie wypisujesz kluczy.
 - Bez Chrome i Playwright.
 
 ## Wygląd
