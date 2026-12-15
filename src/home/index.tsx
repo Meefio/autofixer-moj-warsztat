@@ -3,24 +3,41 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import car from '../data/car.json';
+import { useExpenses } from '../expenses/store';
 import { colors, fonts } from '../theme';
 import CarImage from '../ui/CarImage';
-import CostChart from '../ui/CostChart';
 import Logo from '../ui/Logo';
+import Costs from './Costs';
 import Service from './Service';
 
 type HomeProps = {
   onTips: () => void;
   onChat: () => void;
+  onAddExpense: () => void;
 };
 
-const totalCost = car.costs.reduce((sum, item) => sum + item.value, 0);
+const name = `${car.brand} ${car.model}`;
+const specs = [car.year, car.engine, `${car.power} KM`].join('  ·  ');
+
+// Measured on assets/car-avatar.png (2:1): the roof starts 22% below the top edge.
+const ROOF = 0.22;
+// Montserrat Bold: average glyph width and where the car starts covering the letters.
+const GLYPH_WIDTH = 0.6;
+const COVERED_FROM = 0.735;
+const LINE_HEIGHT = 1.1;
 
 function Vehicle({ onTips }: Pick<HomeProps, 'onTips'>) {
   const { width, height } = useWindowDimensions();
   // The cutout is 2:1, with transparent space above the roof and below the wheels.
   const imageWidth = Math.min(width, height * 0.45, 490);
   const imageHeight = imageWidth / 2;
+  // The name is sized to the screen, not to the font scale, so the car always overlaps
+  // the same part of the letters; adjustsFontSizeToFit is only a guard for long names.
+  const titleSize = Math.round(
+    Math.min(88, Math.max(40, (width - 32) / (name.length * GLYPH_WIDTH))),
+  );
+  const lineHeight = Math.round(titleSize * LINE_HEIGHT);
+  const overlap = lineHeight - titleSize * COVERED_FROM + imageHeight * ROOF;
 
   return (
     <View style={styles.hero}>
@@ -36,11 +53,18 @@ function Vehicle({ onTips }: Pick<HomeProps, 'onTips'>) {
           <Text style={styles.tipLabel}>Porada</Text>
         </Pressable>
       </View>
-      <Text accessibilityRole="header" style={styles.model}>
-        {car.brand} {car.model}
+      <Text
+        accessibilityRole="header"
+        allowFontScaling={false}
+        adjustsFontSizeToFit
+        numberOfLines={1}
+        style={[
+          styles.model,
+          { fontSize: titleSize, lineHeight, letterSpacing: -titleSize * 0.035 },
+        ]}>
+        {name}
       </Text>
-      <Text style={styles.specs}>{car.year}  ·  {car.engine}</Text>
-      <CarImage style={{ width: imageWidth, height: imageHeight, marginTop: -imageHeight * 0.17 }} />
+      <CarImage style={{ width: imageWidth, height: imageHeight, marginTop: -overlap }} />
     </View>
   );
 }
@@ -73,9 +97,10 @@ function Metrics() {
   );
 }
 
-export default function Home({ onChat, onTips }: HomeProps) {
+export default function Home({ onChat, onTips, onAddExpense }: HomeProps) {
   const { height } = useWindowDimensions();
   const compact = height < 860;
+  const expenses = useExpenses();
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
@@ -85,9 +110,11 @@ export default function Home({ onChat, onTips }: HomeProps) {
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}>
         <Vehicle onTips={onTips} />
+        <Text style={styles.specs}>{specs}</Text>
         <Text selectable style={styles.vin}>VIN  {car.vin}</Text>
         <View style={[styles.dashboard, compact && styles.compact]}>
           <Metrics />
+          <Costs expenses={expenses} onAddExpense={onAddExpense} />
           <Pressable
             accessibilityRole="button"
             onPress={onChat}
@@ -100,14 +127,7 @@ export default function Home({ onChat, onTips }: HomeProps) {
               <ArrowUp color={colors.white} size={23} strokeWidth={2.3} />
             </View>
           </Pressable>
-          <Service />
-          <View style={[styles.card, styles.costs]}>
-            <View style={styles.costHeading}>
-              <Text accessibilityRole="header" style={styles.costTitle}>Koszty serwisu</Text>
-              <Text style={styles.total}>{totalCost.toLocaleString('pl-PL')} zł</Text>
-            </View>
-            <CostChart height={compact ? 92 : 102} />
-          </View>
+          <Service expenses={expenses} />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -144,17 +164,17 @@ const styles = StyleSheet.create({
   tipLabel: { color: colors.white, fontSize: 15, fontWeight: '600' },
   pressed: { transform: [{ scale: 0.97 }] },
   model: {
+    alignSelf: 'stretch',
     color: colors.white,
-    fontSize: 31,
     fontFamily: fonts.bold,
-    letterSpacing: -1,
     textAlign: 'center',
+    includeFontPadding: false,
     paddingHorizontal: 16,
-    marginTop: 10,
+    marginTop: 14,
   },
   specs: {
-    color: colors.white,
-    opacity: 0.8,
+    color: colors.navy,
+    fontFamily: fonts.semiBold,
     fontSize: 15,
     lineHeight: 21,
     textAlign: 'center',
@@ -212,12 +232,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 20,
   },
-  costs: { paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
-  costHeading: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-  },
-  costTitle: { fontSize: 16, fontFamily: fonts.semiBold, color: colors.navy },
-  total: { fontSize: 18, fontFamily: fonts.bold, color: colors.navy },
 });
