@@ -1,5 +1,5 @@
-import { diagnose, type ChatEvent } from './_lib/mechanic';
-import { rateLimited, readMessages, reject } from './_lib/request';
+import { diagnose, type ChatEvent } from './_lib/mechanic.js';
+import { rateLimited, readMessages, reject } from './_lib/request.js';
 
 export default {
   async fetch(request: Request) {

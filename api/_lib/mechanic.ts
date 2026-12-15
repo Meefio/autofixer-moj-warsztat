@@ -2,8 +2,8 @@ import { anthropic } from '@ai-sdk/anthropic';
 import { isStepCount, streamText, tool } from 'ai';
 import { z } from 'zod';
 
-import parts from '../../src/data/parts.json';
-import type { Message } from './request';
+import parts from '../../src/data/parts.json' with { type: 'json' };
+import type { Message } from './request.js';
 
 const instructions = `Jesteś mechanikiem Autofixer. Pomagasz kierowcy Jaguara XF 2.0 sedan z 2018 r.
 Odpowiadaj po polsku, prosto, w 2–4 krótkich zdaniach, bez formatowania.
