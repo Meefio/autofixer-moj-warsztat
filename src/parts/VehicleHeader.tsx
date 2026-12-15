@@ -14,7 +14,7 @@ export default function VehicleHeader({ title }: { title: string }) {
     <View style={[styles.header, { paddingTop: top + 10 }]}>
       <View style={styles.text}>
         <Text accessibilityRole="header" style={styles.title}>{title}</Text>
-        <Text style={styles.vehicle}>{car.brand} {car.model} · {car.engine} · {car.year}</Text>
+        <Text style={styles.vehicle}>{car.year} · {car.engine} · {car.power} KM</Text>
       </View>
       <CarImage style={{ width: imageWidth, height: imageWidth / 2 }} />
     </View>
