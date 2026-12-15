@@ -10,3 +10,9 @@ web-build/
 prywatne/
 inspiracje/*.png
 .env*
+*.key
+*.pem
+expo-env.d.ts
+docs/sesja-ai.md
+android/
+ios/
