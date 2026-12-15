@@ -40,6 +40,7 @@ export default function useChat() {
       });
       if (response.status === 429) error = 'Za dużo wiadomości. Spróbuj ponownie za chwilę.';
       if (response.status === 503) error = 'Mechanik jest chwilowo niedostępny.';
+      if (response.status === 400) error = 'Mechanik nie przyjął tej wiadomości. Napisz ją inaczej i wyślij ponownie.';
       if (!response.ok || !response.body) throw new Error('Unavailable');
 
       const reply = await readReply(response.body, (text) => {
