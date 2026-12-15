@@ -1,0 +1,40 @@
+# Mój warsztat · Autofixer
+
+Aplikacja Expo dla kierowcy: onboarding po VIN, ekran auta z kosztami i historią napraw, mechanik AI, który dopytuje o objawy i dobiera części do koszyka.
+
+## Jak uruchomić (emulator Android)
+
+1. Node 22, Android Studio z emulatorem (testowane na Pixelu) i Expo Go dla SDK 58.
+2. `npm install`
+3. `npx expo start --android`
+4. Na ekranie startowym „Wpisz przykładowy numer VIN”. Czat łączy się z gotowym API na Vercelu, więc nie potrzebuje klucza lokalnie.
+
+Kontrola: `npx expo lint` i `npx tsc --noEmit`.
+
+## Decyzje
+
+- Jeden fikcyjny profil auta (Jaguar XF 2.0, 2018) i lokalny katalog części. Dane są w `src/data`, więc aplikacja działa bez backendu poza czatem.
+- Mechanik AI to prawdziwy model (Claude Sonnet 5.5) przez funkcję na Vercelu (`api/chat.ts`, AI SDK). Odpowiedź płynie strumieniem, model dobiera część narzędziem `matchPart`, a do koszyka trafia ona dopiero po kliknięciu kierowcy. Bez gotowych scenariuszy.
+- Bezpieczeństwo API: walidacja całej rozmowy przed modelem, odrzucanie numerów VIN (aplikacja też ich nie wysyła), limit rozmiaru, limit zapytań na IP (WAF Vercela i limit w funkcji), brak logowania treści rozmów.
+- Wygląd: marka Autofixer, hierarchia z My BMW (stan auta na górze, karty z jedną liczbą, dolny pasek), spokojny ruch i haptyka.
+- Wydatki dodane w aplikacji żyją w pamięci do zamknięcia aplikacji.
+
+## Workflow z AI
+
+- Codex (GPT) zaplanował pracę i zrobił pierwszą falę równolegle w podagentach: onboarding VIN, ekran auta, porady, szkic API i czatu.
+- Po wyczerpaniu limitu konta Codexa integrację przejął Claude Code (Opus): dokończył czat, wdrożył API, testował na emulatorze, a dwa podagenty Claude zrobiły poprawki ekranu auta i dodawanie wydatków.
+- Gemini wygenerował ilustrację auta.
+- Autor sam ustalał zakres i wygląd po zrzutach z emulatora: większy napis modelu za autem, moc w danych, wyżej koszty, interaktywny wykres miesięcy, dodawanie wydatków, spójne nagłówki, ukrycie przycisku narzędzi Expo Go do nagrania.
+
+## Ograniczenia
+
+- API ma limit 6 wiadomości na minutę z jednego IP.
+- Koszyk i wydatki nie są zapisywane na stałe.
+- Brak logowania i prawdziwego zamówienia, katalog ma kilka części do jednego auta.
+
+## Co dalej
+
+- Langfuse: śledzenie rozmów z mechanikiem, kosztu i jakości odpowiedzi oraz wersjonowanie promptu.
+- PostHog: lejek od VIN przez czat do koszyka i miejsca, w których kierowcy rezygnują.
+- Wybór drugiego auta w garażu i trwały zapis wydatków.
+- Prawdziwy katalog części po VIN zamiast lokalnej listy.
