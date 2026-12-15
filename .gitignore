@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+web-build/
+.env
+.env*.local
+.vercel
+*.log
+# prywatne materiały (treść maila, prompt, zrzuty My BMW)
+prywatne/
+inspiracje/*.png

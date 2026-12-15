@@ -1,0 +1,33 @@
+# Autofixer: Mój warsztat (zadanie rekrutacyjne)
+
+Aplikacja Expo (React Native, TypeScript) dla kierowcy: ekran główny „Mój warsztat”. Zadanie rekrutacyjne Autofixer, maks. 2 godziny pracy. Pełna treść zadania: `prywatne/ZADANIE.md`, prompt startowy: `prywatne/PROMPT-START.md`.
+
+## Jak rozmawiasz z Michałem
+- Michał dyktuje głosem, więc słowa bywają przekłamane. Czytaj z kontekstu: „wersel” = Vercel, „autofikser” = Autofixer, „expo go” = Expo Go, „antropic” = Anthropic. Pytaj tylko, gdy przekłamanie zmienia działanie.
+- Po polsku, krótko: werdykt, nie tok myślenia. Do ok. 5 linii w czacie, reszta w pliku.
+- Każda odpowiedź kończy się następnym krokiem. Decyzja = opcje A/B/C z rekomendacją. Pytania numeruj liczbami, numeracja ciągnie się przez całą sesję.
+- Najwyżej 3 pytania naraz. Drobne decyzje techniczne podejmujesz sam i mówisz, co wybrałeś. To, co widzi użytkownik (wygląd, teksty, zachowanie), wybiera Michał.
+- Rób dokładnie zakres prośby. Nie dokładaj funkcji, o które nie prosił.
+
+## Jak pracujesz
+- Najpierw MVP, które działa na emulatorze, potem dopracowanie wyglądu i ruchu. Lepiej mniej, a dopracowane.
+- Pracujesz z podagentami (ten sam model), każdy na rozłącznych plikach. Ty dzielisz pracę, scalasz i sprawdzasz.
+- Commit po każdym skończonym kroku (jedna rzecz = jeden commit, opis po angielsku). Push tylko do tego repo; nic publicznie bez „tak” Michała.
+- Przed „gotowe”: `npx expo lint` i `npx tsc --noEmit` przechodzą, aplikacja startuje (`npx expo start`).
+- Klucze API wpisuje Michał sam (zmienne w Vercel albo `.env.local`). Nie czytasz plików `.env` i nie wypisujesz kluczy.
+- Bez Chrome i Playwright.
+
+## Wygląd
+- Styl: `DESIGN.md` (Apple, z getdesign.md) jako baza typografii, odstępów, kolorów i spokoju. Natywne iPhone: dolny pasek zakładek, duże tytuły, systemowe gesty, haptyka.
+- Inspiracja układu: tylko `inspiracje/mybmw-1.png` i `inspiracje/mybmw-2.png` (aplikacja My BMW). Nie kopiuj 1:1, weź z nich hierarchię: stan auta na górze, karty z jedną liczbą, rząd akcji, dolny pasek.
+- Premium, bez „AI slopu”: bez fioletowych gradientów, poświaty, emoji jako ikon, tekstu w gradiencie, pulsujących elementów, etykiet wielkimi literami.
+
+## Expo zmienia się często
+- Przed kodem dotykającym API Expo albo React Native przeczytaj wersję `expo` w `package.json` i dokumentację tej wersji: `https://docs.expo.dev/versions/v<major>.0.0/` oraz `https://docs.expo.dev/llms.txt`. Nie pisz z pamięci.
+- Paczki instaluj przez `npx expo install <paczka>`. Nawigacja: Expo Router (`src/app/`).
+- Nie twórz ręcznie folderów `ios/` i `android/`.
+
+## Na koniec (do odesłania)
+- `README.md`: jak uruchomić w emulatorze, decyzje (3-5 zdań), workflow z AI (narzędzia, co Michał sprawdził i poprawił sam), co dalej, gdyby był czas.
+- `docs/sesja-ai.md`: zrzut tej sesji (prompty i odpowiedzi) z plików sesji Codexa. Bez tego Autofixer nie ocenia zadania.
+- Nagranie 30-60 s z emulatora robi Michał.
