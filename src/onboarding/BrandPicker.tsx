@@ -6,7 +6,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import car from '../data/car.json';
 import { colors } from '../theme';
 
-const welcomeImage = require('../../assets/car-avatar.png'); // TODO: assets/welcome-car.png
+const welcomeImage = require('../../assets/welcome-car.png');
 
 const brands = ['Audi', 'BMW', car.brand, 'Volkswagen'].sort((a, b) => a.localeCompare(b, 'pl'));
 const version = `${car.engine} (${car.power} KM, ${car.year})`;
