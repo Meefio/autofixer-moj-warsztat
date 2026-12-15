@@ -9,3 +9,4 @@ web-build/
 # prywatne materiały (treść maila, prompt, zrzuty My BMW)
 prywatne/
 inspiracje/*.png
+.env*
