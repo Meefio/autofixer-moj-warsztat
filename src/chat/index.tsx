@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 
-import PartCard from '../parts/PartCard';
+import PartList from '../parts/PartList';
 import VehicleHeader from '../parts/VehicleHeader';
 import { colors, fonts } from '../theme';
 import { containsVin, type Turn } from './protocol';
@@ -56,9 +56,7 @@ function Answer({ turn, items, onAdd, onRetry }: {
           </View>
         )}
       </View>}
-      {turn.state === 'complete' && turn.parts.map((part) => (
-        <PartCard key={part.id} part={part} added={items.includes(part.id)} onAdd={onAdd} />
-      ))}
+      {turn.state === 'complete' && <PartList parts={turn.parts} items={items} onAdd={onAdd} />}
       {turn.state === 'failed' && (
         <View style={styles.error} accessibilityLiveRegion="polite">
           <Text style={styles.errorText}>{turn.error}</Text>
