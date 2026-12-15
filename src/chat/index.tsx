@@ -37,7 +37,7 @@ function Answer({ turn, items, onAdd, onRetry }: {
 }) {
   return (
     <View style={styles.answer}>
-      <View style={styles.bubble}>
+      {(turn.text || turn.state !== 'failed') && <View style={styles.bubble}>
         <View style={styles.author}>
           <Wrench size={15} color={colors.orange} />
           <Text style={styles.authorLabel}>Mechanik AI</Text>
@@ -55,7 +55,7 @@ function Answer({ turn, items, onAdd, onRetry }: {
             <Text style={styles.confidenceLabel}>Pewność diagnozy {turn.confidence}%</Text>
           </View>
         )}
-      </View>
+      </View>}
       {turn.state === 'complete' && turn.parts.map((part) => (
         <PartCard key={part.id} part={part} added={items.includes(part.id)} onAdd={onAdd} />
       ))}
