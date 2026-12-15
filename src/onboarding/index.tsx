@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { ArrowRight, CarFront, ChevronDown, ChevronRight, CircleCheck, X } from 'lucide-react-native';
+import { ArrowRight, ChevronDown, CircleCheck, X } from 'lucide-react-native';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -20,6 +20,7 @@ import car from '../data/car.json';
 import { colors, fonts } from '../theme';
 import CarImage from '../ui/CarImage';
 import Logo from '../ui/Logo';
+import BrandPicker from './BrandPicker';
 
 const vinLength = 17;
 
@@ -74,6 +75,7 @@ export default function Onboarding({ onComplete }: { onComplete: () => void }) {
   const [focused, setFocused] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [choosingBrand, setChoosingBrand] = useState(false);
+  const revealPicker = useRef(false);
   const found = vin === car.vin;
   const unknown = !found && vin.length === vinLength;
   const wrongLength = vin.length > vinLength || (submitted && vin.length < vinLength);
@@ -94,6 +96,7 @@ export default function Onboarding({ onComplete }: { onComplete: () => void }) {
 
   function toggleBrands() {
     Keyboard.dismiss();
+    revealPicker.current = !choosingBrand;
     setChoosingBrand(!choosingBrand);
   }
 
@@ -107,7 +110,9 @@ export default function Onboarding({ onComplete }: { onComplete: () => void }) {
       keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
       onContentSizeChange={() => {
-        if (choosingBrand) scroll.current?.scrollToEnd();
+        if (!revealPicker.current) return;
+        revealPicker.current = false;
+        scroll.current?.scrollToEnd();
       }}>
       <View style={[styles.hero, { paddingTop: insets.top + 16 }]}>
         <Logo dark width={136} />
@@ -179,7 +184,7 @@ export default function Onboarding({ onComplete }: { onComplete: () => void }) {
           accessibilityRole="button"
           style={({ pressed }) => [styles.primary, pressed && styles.pressed]}
           onPress={found ? onComplete : () => changeVin(car.vin)}>
-          <Text style={styles.primaryText}>{found ? 'Przejdź do warsztatu' : 'Wpisz przykładowy numer VIN'}</Text>
+          <Text style={styles.primaryText}>{found ? 'Przejdź do aplikacji' : 'Wpisz przykładowy numer VIN'}</Text>
           {found && <ArrowRight size={20} color={colors.white} />}
         </Pressable>
         {!found && (
@@ -192,19 +197,7 @@ export default function Onboarding({ onComplete }: { onComplete: () => void }) {
               <Text style={styles.label}>Wybierz markę</Text>
               <ChevronDown size={18} color={colors.navy} style={choosingBrand && styles.flip} />
             </Pressable>
-            {choosingBrand && (
-              <Pressable
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-                onPress={() => changeVin(car.vin)}>
-                <CarFront size={24} color={colors.navy} />
-                <View style={styles.flex}>
-                  <Text style={styles.label}>{car.brand}</Text>
-                  <Text style={styles.specs}>{car.model} · {car.year}</Text>
-                </View>
-                <ChevronRight size={20} color={colors.muted} />
-              </Pressable>
-            )}
+            {choosingBrand && <BrandPicker onSearch={() => changeVin(car.vin)} />}
           </>
         )}
       </View>
