@@ -2,6 +2,10 @@
 
 Aplikacja Expo dla kierowcy: onboarding po VIN albo wyborze marki, ekran auta z wydatkami, przebiegiem, tankowaniem i historią napraw, mechanik AI, który dopytuje o objawy i dobiera części do koszyka, oraz profil kierowcy.
 
+## Ekran główny: co i dlaczego
+
+Na górze jest spokojny stan auta: awatar modelu rozpoznanego z VIN, rocznik, silnik i moc. Pod nim kafle z jedną liczbą (przebieg, spalanie), więc kierowca widzi stan auta bez czytania. Główną akcją jest mechanik AI. Opisuje się mu objaw własnymi słowami, a on podaje pewność diagnozy i części pasujące do tego auta. Niżej są akcja serwisowa dla tego VIN, wydatki w tym miesiącu z wykresem miesięcy i porada w wysuwanym panelu. Kierowca sam rozumie, co się dzieje z autem, ile ono kosztuje i co kupić, zanim pojedzie do warsztatu. To jest niezależność kierowcy, o którą chodzi w misji Autofixera.
+
 ## Jak uruchomić (emulator Android)
 
 1. Node 22, Android Studio z emulatorem (testowane na Pixelu) i Expo Go dla SDK 58.
