@@ -1,0 +1,7 @@
+[
+  { "id": "link", "name": "Łącznik stabilizatora przedniego", "price": 129, "vehicle": "xf-2018" },
+  { "id": "wipers", "name": "Wycieraczki przednie, komplet", "price": 149, "vehicle": "xf-2018" },
+  { "id": "cabin", "name": "Filtr kabinowy węglowy", "price": 89, "vehicle": "xf-2018" },
+  { "id": "pads", "name": "Klocki hamulcowe przednie, komplet", "price": 349, "vehicle": "xf-2018" },
+  { "id": "oil", "name": "Filtr oleju", "price": 59, "vehicle": "xf-2018" }
+]

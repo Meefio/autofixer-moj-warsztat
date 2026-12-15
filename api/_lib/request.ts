@@ -1,0 +1,84 @@
+import { z } from 'zod';
+
+const maxBytes = 16 * 1024;
+const message = z.strictObject({
+  role: z.enum(['user', 'assistant']),
+  content: z.string().min(1).max(1200),
+});
+const conversation = z.strictObject({ messages: z.array(message).min(1).max(9) });
+export type Message = z.infer<typeof message>;
+
+function containsVin(text: string) {
+  const upper = text.normalize('NFKC').toUpperCase();
+  const compact = upper.replace(/[\s.\p{Pd}_\p{Cf}]/gu, '');
+  return /[A-HJ-NPR-Z0-9]{17}/.test(upper) || /[A-HJ-NPR-Z0-9]{13}[0-9]{4}/.test(compact);
+}
+
+function validHistory(messages: Message[]) {
+  if (messages.length % 2 !== 1) return false;
+  let total = 0;
+  for (const [index, { role, content }] of messages.entries()) {
+    if (role !== (index % 2 === 0 ? 'user' : 'assistant')) return false;
+    if (!content.trim() || (role === 'user' && content.length > 500)) return false;
+    total += content.length;
+    if (total > 4000 || containsVin(content)) return false;
+  }
+  return true;
+}
+
+export function reject(status: number, headers: Record<string, string> = {}) {
+  return new Response(null, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
+}
+
+export async function readMessages(request: Request): Promise<Message[] | Response> {
+  const { pathname, search } = new URL(request.url);
+  if (pathname !== '/api/chat' || search) return reject(404);
+  if (request.method !== 'POST') return reject(405, { Allow: 'POST' });
+  const { headers, body } = request;
+  if (headers.get('x-autofixer-client') !== 'workshop-v1') return reject(400);
+  const mediaType = headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+  if (mediaType !== 'application/json' || headers.has('content-encoding')) return reject(415);
+
+  const length = headers.get('content-length');
+  if (length !== null && !/^\d+$/.test(length)) return reject(400);
+  if (Number(length) > maxBytes) return reject(413);
+  if (!body) return reject(400);
+
+  // Sprawdzamy też realny rozmiar, nawet bez Content-Length.
+  const reader = body.getReader();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let bytes = 0;
+  let text = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        await reader.cancel();
+        return reject(413);
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    if (length !== null && Number(length) !== bytes) return reject(400);
+    const result = conversation.safeParse(JSON.parse(text + decoder.decode()));
+    if (!result.success || !validHistory(result.data.messages)) return reject(400);
+    return result.data.messages;
+  } catch {
+    return reject(400);
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+// Dodatkowy limit na pojedynczej instancji funkcji. WAF obejmuje wszystkie instancje.
+const recent: { ip: string; time: number }[] = [];
+
+export function rateLimited(headers: Headers) {
+  const ip = headers.get('x-vercel-forwarded-for') ?? 'unknown';
+  const now = Date.now();
+  while (recent.length && recent[0].time <= now - 60_000) recent.shift();
+  if (recent.length >= 30 || recent.filter(entry => entry.ip === ip).length >= 6) return true;
+  recent.push({ ip, time: now });
+  return false;
+}
