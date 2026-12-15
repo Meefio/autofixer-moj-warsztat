@@ -18,6 +18,7 @@ Kontrola: `npx expo lint` i `npx tsc --noEmit`.
 ## Decyzje
 
 - Jeden fikcyjny profil auta (Jaguar XF 2.0, 2018) i lokalny katalog części. Dane są w `src/data`, więc aplikacja działa bez backendu poza czatem.
+- Funkcja na Vercelu to świadomy wyjątek od „bez backendu”: klucz API modelu nie może trafić do aplikacji, bo każdy mógłby go z niej wyciągnąć. Funkcja tylko przekazuje rozmowę do modelu i niczego nie zapisuje.
 - Mechanik AI to prawdziwy model (Claude Sonnet 5.5) przez funkcję na Vercelu (`api/chat.ts`, AI SDK). Odpowiedź płynie strumieniem, model dobiera część narzędziem `matchPart`, a do koszyka trafia ona dopiero po kliknięciu kierowcy. Bez gotowych scenariuszy.
 - Bezpieczeństwo API: walidacja całej rozmowy przed modelem, odrzucanie wiadomości wyglądających na VIN (sprawdza też aplikacja przed wysyłką), limit rozmiaru, limit zapytań na IP (reguła WAF Vercela i dodatkowy limit w każdej instancji funkcji), brak logowania treści rozmów.
 - Wygląd: marka Autofixer, hierarchia z My BMW (stan auta na górze, karty z jedną liczbą, dolny pasek), spokojny ruch i haptyka.
@@ -40,6 +41,7 @@ Kontrola: `npx expo lint` i `npx tsc --noEmit`.
 
 - Langfuse: śledzenie rozmów z mechanikiem, kosztu i jakości odpowiedzi oraz wersjonowanie promptu.
 - PostHog: lejek od VIN przez czat do koszyka i miejsca, w których kierowcy rezygnują.
+- PostHog do błędów mechanika (tylko opis, bez implementacji): aplikacja wysyła zdarzenie `mechanic_error` z polami `status` (kod HTTP albo `network`), `stage` (połączenie, strumień, przerwana odpowiedź) i `duration_ms` (czas od wysłania pytania). Alert w PostHogu przy więcej niż N takich zdarzeniach w 5 minut, czyli sygnał, że model, limit albo funkcja na Vercelu przestały działać.
 - Wybór drugiego auta w garażu i trwały zapis wydatków.
 - Prawdziwe rozmycie pod paskiem zakładek na Androidzie (expo-blur z BlurTargetView); teraz pasek jest jasny i prawie nieprzezroczysty.
 - Prawdziwy katalog części po VIN zamiast lokalnej listy.
