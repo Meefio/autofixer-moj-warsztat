@@ -1,6 +1,6 @@
-# Autofixer: Mój warsztat (zadanie rekrutacyjne)
+# Autofixer: katalog serwisowy auta i mechanik AI (zadanie rekrutacyjne)
 
-Aplikacja Expo (React Native, TypeScript) dla kierowcy: ekran główny „Mój warsztat”. Zadanie rekrutacyjne Autofixer, maks. 2 godziny pracy. Pełna treść zadania: `prywatne/ZADANIE.md`, prompt startowy: `prywatne/PROMPT-START.md`.
+Aplikacja Expo (React Native, TypeScript) dla kierowcy: onboarding po VIN, ekran główny z katalogiem serwisowym auta i mechanik AI, który diagnozuje problem i podpowiada części do koszyka. Zadanie rekrutacyjne Autofixer, maks. 2 godziny pracy. Pełna treść zadania: `prywatne/ZADANIE.md`, prompt startowy: `prywatne/PROMPT-START.md`.
 
 ## Jak rozmawiasz z Michałem
 - Michał dyktuje głosem, więc słowa bywają przekłamane. Czytaj z kontekstu: „wersel” = Vercel, „autofikser” = Autofixer, „expo go” = Expo Go, „antropic” = Anthropic. Pytaj tylko, gdy przekłamanie zmienia działanie.
@@ -18,7 +18,8 @@ Aplikacja Expo (React Native, TypeScript) dla kierowcy: ekran główny „Mój w
 - Bez Chrome i Playwright.
 
 ## Wygląd
-- Styl: `DESIGN.md` (Apple, z getdesign.md) jako baza typografii, odstępów, kolorów i spokoju. Natywne iPhone: dolny pasek zakładek, duże tytuły, systemowe gesty, haptyka.
+- Kolory i logo: marka Autofixer (granat #1b2431, pomarańcz #ea580c jako jedyny mocny akcent, tło #fafafa, karty #ffffff, statusy #34a853 / #ea4335), logo w `inspiracje/logo-autofixer-*.svg`, Montserrat w nagłówkach, systemowy krój w tekście.
+- Styl: `DESIGN.md` (Apple, z getdesign.md) jako baza układu, odstępów, ruchu i spokoju (kolory bierzesz z marki Autofixer, nie z DESIGN.md). Natywne iPhone: dolny pasek zakładek, duże tytuły, systemowe gesty, haptyka.
 - Inspiracja układu: tylko `inspiracje/mybmw-1.png` i `inspiracje/mybmw-2.png` (aplikacja My BMW). Nie kopiuj 1:1, weź z nich hierarchię: stan auta na górze, karty z jedną liczbą, rząd akcji, dolny pasek.
 - Premium, bez „AI slopu”: bez fioletowych gradientów, poświaty, emoji jako ikon, tekstu w gradiencie, pulsujących elementów, etykiet wielkimi literami.
 
