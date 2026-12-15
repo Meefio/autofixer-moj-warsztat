@@ -1,6 +1,6 @@
 # Mój warsztat · Autofixer
 
-Aplikacja Expo dla kierowcy: onboarding po VIN, ekran auta z kosztami i historią napraw, mechanik AI, który dopytuje o objawy i dobiera części do koszyka.
+Aplikacja Expo dla kierowcy: onboarding po VIN albo wyborze marki, ekran auta z wydatkami, przebiegiem, tankowaniem i historią napraw, mechanik AI, który dopytuje o objawy i dobiera części do koszyka, oraz profil kierowcy.
 
 ## Jak uruchomić (emulator Android)
 
@@ -17,14 +17,14 @@ Kontrola: `npx expo lint` i `npx tsc --noEmit`.
 - Mechanik AI to prawdziwy model (Claude Sonnet 5.5) przez funkcję na Vercelu (`api/chat.ts`, AI SDK). Odpowiedź płynie strumieniem, model dobiera część narzędziem `matchPart`, a do koszyka trafia ona dopiero po kliknięciu kierowcy. Bez gotowych scenariuszy.
 - Bezpieczeństwo API: walidacja całej rozmowy przed modelem, odrzucanie wiadomości wyglądających na VIN (sprawdza też aplikacja przed wysyłką), limit rozmiaru, limit zapytań na IP (reguła WAF Vercela i dodatkowy limit w każdej instancji funkcji), brak logowania treści rozmów.
 - Wygląd: marka Autofixer, hierarchia z My BMW (stan auta na górze, karty z jedną liczbą, dolny pasek), spokojny ruch i haptyka.
-- Wydatki dodane w aplikacji żyją w pamięci do zamknięcia aplikacji.
+- Wydatki, tankowania i przebieg wpisane w aplikacji żyją w pamięci do jej zamknięcia. Spalanie liczy się z tankowania i przyrostu przebiegu.
 
 ## Workflow z AI
 
 - Codex (GPT) zaplanował pracę i zrobił pierwszą falę równolegle w podagentach: onboarding VIN, ekran auta, porady, szkic API i czatu.
 - Po wyczerpaniu limitu konta Codexa integrację przejął Claude Code (Opus): dokończył czat, wdrożył API, testował na emulatorze, a dwa podagenty Claude zrobiły poprawki ekranu auta i dodawanie wydatków.
 - Gemini wygenerował ilustrację auta.
-- Autor sam ustalał zakres i wygląd po zrzutach z emulatora: większy napis modelu za autem, moc w danych, wyżej koszty, interaktywny wykres miesięcy, dodawanie wydatków, spójne nagłówki, ukrycie przycisku narzędzi Expo Go do nagrania.
+- Autor sam ustalał zakres i wygląd po zrzutach z emulatora: większy napis modelu za autem, moc w danych, wyżej koszty, interaktywny wykres miesięcy, dodawanie wydatków i tankowań, aktualizacja przebiegu, lista części w czacie, pasek zakładek i profil, karta wyboru marki, poprawka gestu w panelu porad, ukrycie przycisku narzędzi Expo Go do nagrania. Grafikę powitalną przygotował w Gemini.
 
 ## Ograniczenia
 
@@ -37,4 +37,5 @@ Kontrola: `npx expo lint` i `npx tsc --noEmit`.
 - Langfuse: śledzenie rozmów z mechanikiem, kosztu i jakości odpowiedzi oraz wersjonowanie promptu.
 - PostHog: lejek od VIN przez czat do koszyka i miejsca, w których kierowcy rezygnują.
 - Wybór drugiego auta w garażu i trwały zapis wydatków.
+- Prawdziwe rozmycie pod paskiem zakładek na Androidzie (expo-blur z BlurTargetView); teraz pasek jest jasny i prawie nieprzezroczysty.
 - Prawdziwy katalog części po VIN zamiast lokalnej listy.
