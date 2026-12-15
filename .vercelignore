@@ -16,5 +16,5 @@ node_modules/
 /src/data/*
 !/src/data/parts.json
 app.json
-eslint.config.js
+eslint.config.cjs
 expo-env.d.ts
