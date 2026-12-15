@@ -11,7 +11,7 @@ Aplikacja Expo (React Native, TypeScript) dla kierowcy: onboarding po VIN, ekran
 
 ## Jak pracujesz
 - Najpierw MVP, które działa na emulatorze, potem dopracowanie wyglądu i ruchu. Lepiej mniej, a dopracowane.
-- Pracujesz z podagentami (ten sam model), każdy na rozłącznych plikach. Ty dzielisz pracę, scalasz i sprawdzasz.
+- Pracujesz z podagentami, każdy na rozłącznych plikach. Ty dzielisz pracę, scalasz i sprawdzasz. Model podagentów to zawsze `gpt-6.3-astra` (wysoki poziom rozumowania), nigdy inny: wszystko, co tworzy wygląd, idzie do agenta `autofixer-projektant`, a reszta kodu do `autofixer-wykonawca` (oba mają ten model wpisany na stałe). Gdy tworzysz podagenta innego typu, podaj model `gpt-6.3-astra` jawnie.
 - Commit po każdym skończonym kroku (jedna rzecz = jeden commit, opis po angielsku). Push tylko do tego repo; nic publicznie bez „tak” Michała.
 - Przed „gotowe”: `npx expo lint` i `npx tsc --noEmit` przechodzą, aplikacja startuje (`npx expo start`).
 - Klucz `ANTHROPIC_API_KEY` jest już ustawiony w projekcie Vercel `autofixer-moj-warsztat` (folder jest z nim połączony). Nie pobieraj zmiennych z Vercela na dysk (bez `vercel env pull`) i nie zapisuj klucza lokalnie; asystenta testuj przez funkcję wdrożoną na Vercelu (preview). Nie czytasz plików `.env` i nie wypisujesz kluczy.
