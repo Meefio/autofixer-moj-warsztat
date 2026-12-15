@@ -15,7 +15,9 @@ export type Turn = Reply & {
 export function containsVin(text: string) {
   const upper = text.normalize('NFKC').toUpperCase();
   const compact = upper.replace(/[\s.\p{Pd}_\p{Cf}]/gu, '');
-  return /[A-HJ-NPR-Z0-9]{17}/.test(upper) || /[A-HJ-NPR-Z0-9]{13}[0-9]{4}/.test(compact);
+  // Also catch VINs typed with O, I or Q, e.g. a zero mistaken for the letter O.
+  const typo = (upper.match(/[A-Z0-9]{17,}/g) ?? []).some((token) => /\d/.test(token) && /[A-Z]/.test(token));
+  return typo || /[A-HJ-NPR-Z0-9]{17}/.test(upper) || /[A-HJ-NPR-Z0-9]{13}[0-9]{4}/.test(compact);
 }
 
 // Keep only complete pairs, newest first when calculating the request budget.

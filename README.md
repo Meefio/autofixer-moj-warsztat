@@ -15,7 +15,7 @@ Kontrola: `npx expo lint` i `npx tsc --noEmit`.
 
 - Jeden fikcyjny profil auta (Jaguar XF 2.0, 2018) i lokalny katalog części. Dane są w `src/data`, więc aplikacja działa bez backendu poza czatem.
 - Mechanik AI to prawdziwy model (Claude Sonnet 5.5) przez funkcję na Vercelu (`api/chat.ts`, AI SDK). Odpowiedź płynie strumieniem, model dobiera część narzędziem `matchPart`, a do koszyka trafia ona dopiero po kliknięciu kierowcy. Bez gotowych scenariuszy.
-- Bezpieczeństwo API: walidacja całej rozmowy przed modelem, odrzucanie numerów VIN (aplikacja też ich nie wysyła), limit rozmiaru, limit zapytań na IP (WAF Vercela i limit w funkcji), brak logowania treści rozmów.
+- Bezpieczeństwo API: walidacja całej rozmowy przed modelem, odrzucanie wiadomości wyglądających na VIN (sprawdza też aplikacja przed wysyłką), limit rozmiaru, limit zapytań na IP (reguła WAF Vercela i dodatkowy limit w każdej instancji funkcji), brak logowania treści rozmów.
 - Wygląd: marka Autofixer, hierarchia z My BMW (stan auta na górze, karty z jedną liczbą, dolny pasek), spokojny ruch i haptyka.
 - Wydatki dodane w aplikacji żyją w pamięci do zamknięcia aplikacji.
 
@@ -28,7 +28,7 @@ Kontrola: `npx expo lint` i `npx tsc --noEmit`.
 
 ## Ograniczenia
 
-- API ma limit 6 wiadomości na minutę z jednego IP.
+- API ma limit 6 wiadomości na minutę z jednego IP (reguła WAF w projekcie Vercel, poza repozytorium).
 - Koszyk i wydatki nie są zapisywane na stałe.
 - Brak logowania i prawdziwego zamówienia, katalog ma kilka części do jednego auta.
 

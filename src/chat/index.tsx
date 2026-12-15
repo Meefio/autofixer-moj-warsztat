@@ -33,7 +33,7 @@ function Answer({ turn, items, onAdd, onRetry }: {
   turn: Turn;
   items: string[];
   onAdd: (id: string) => void;
-  onRetry: () => void;
+  onRetry?: () => void;
 }) {
   return (
     <View style={styles.answer}>
@@ -62,13 +62,13 @@ function Answer({ turn, items, onAdd, onRetry }: {
       {turn.state === 'failed' && (
         <View style={styles.error} accessibilityLiveRegion="polite">
           <Text style={styles.errorText}>{turn.error}</Text>
-          <Pressable
+          {onRetry && <Pressable
             accessibilityRole="button"
             onPress={onRetry}
             style={({ pressed }) => [styles.retry, pressed && styles.pressed]}>
             <RotateCcw size={17} color={colors.navy} />
             <Text style={styles.retryLabel}>Spróbuj ponownie</Text>
-          </Pressable>
+          </Pressable>}
         </View>
       )}
     </View>
@@ -132,7 +132,7 @@ export default function Chat({ items, onAdd }: ChatProps) {
               <View style={styles.question}>
                 <Text style={styles.questionText}>{turn.question}</Text>
               </View>
-              <Answer turn={turn} items={items} onAdd={onAdd} onRetry={() => ask(turn.question)} />
+              <Answer turn={turn} items={items} onAdd={onAdd} onRetry={index === turns.length - 1 ? () => ask(turn.question) : undefined} />
             </View>
           ))}
         </ScrollView>
